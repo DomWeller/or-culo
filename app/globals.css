@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0d0e14;
+  --ink-deeper: #08090e;
+  --bone: #e8e3d3;
+  --bone-soft: #b5ad97;
+  --gold: #b8924a;
+  --gold-deep: #8a6d35;
+  --gold-leaf: #d4ad60;
+  --rule: rgba(232, 227, 211, 0.14);
+  --muted: #5a5347;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--ink);
+  --color-foreground: var(--bone);
+  --color-gold: var(--gold);
+  --font-serif: var(--font-serif);
+  --font-fell: var(--font-fell);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--ink);
+  color: var(--bone);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  position: relative;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(
+      ellipse 70% 50% at 50% 0%,
+      rgba(184, 146, 74, 0.08) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 100% 80% at 50% 100%,
+      rgba(0, 0, 0, 0.55) 0%,
+      transparent 70%
+    );
+  background-attachment: fixed;
+  background-color: var(--ink);
+}
+
+/* paper grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.57 0 0 0 0 0.29 0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* edge vignette */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+body > * {
+  position: relative;
+  z-index: 2;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+textarea:focus,
+button:focus,
+a:focus {
+  outline: none;
+}
+
+/* font helpers */
+.serif {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.fell {
+  font-family: var(--font-fell), Georgia, "Times New Roman", serif;
+}
+
+.smallcaps {
+  font-family: var(--font-fell), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--gold-deep);
+}
+
+/* drop cap on first letter (used on the carta do futuro) */
+.drop-cap::first-letter {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 5.6rem;
+  line-height: 0.85;
+  float: left;
+  margin: 0.32rem 0.7rem -0.2rem 0;
+  color: var(--gold);
+  text-shadow: 0 0 36px rgba(184, 146, 74, 0.35);
+}
+
+/* hairline rule */
+.hairline {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
+  border: 0;
+}
+
+/* asterism — historical printers' ornament ⁂ */
+.asterism {
+  display: block;
+  text-align: center;
+  color: var(--gold);
+  opacity: 0.55;
+  font-size: 1.15rem;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
+  font-style: normal;
+}
+
+/* underline-grow link */
+.underline-grow {
+  position: relative;
+  display: inline-block;
+}
+.underline-grow::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.4em;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.underline-grow:hover::after,
+.underline-grow:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* page-load reveal */
+@keyframes ink-bleed {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.ink-bleed {
+  animation: ink-bleed 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* constellation twinkle */
+@keyframes estrela-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform-origin: center;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.estrela-twinkle {
+  animation: estrela-twinkle 5.5s ease-in-out infinite;
+  transform-box: fill-box;
 }
